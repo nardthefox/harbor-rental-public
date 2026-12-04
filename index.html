@@ -31,6 +31,14 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect fill=%22%23A0522D%22 width=%2232%22 height=%2232%22 rx=%224%22/%3E%3C/svg%3E">
 <style>
+
+/* v2 draft: self-hosted SIL OFL 1.1 Gelasio and Roboto. See fonts/SOURCES.md and fonts/OFL-*.txt. No Google Fonts request. */
+@font-face{font-family:Gelasio;src:url(fonts/gelasio-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Gelasio;src:url(fonts/gelasio-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(fonts/roboto-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(fonts/roboto-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Roboto;src:url(fonts/roboto-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Roboto;src:url(fonts/roboto-700.woff2) format("woff2");font-weight:600 700;font-style:normal;font-display:swap}
 :root{
   --bg:#F7F1E8;
   --card:#fff;
@@ -56,8 +64,8 @@
   --sienna:#A0522D;
   --accent:#8B3E1A;
   --shadow:0 6px 18px rgba(80,40,20,.08);
-  --font-display:Georgia,"Times New Roman",serif;
-  --font-body:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-display:Gelasio,Georgia,"Times New Roman",serif;
+  --font-body:Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;
   --radius:12px;
 }
 *{box-sizing:border-box}
@@ -329,20 +337,16 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
+  <h1 class="sr-only">Rental Calculator</h1>
   <div class="wrap brand">
     <div>
       <p class="eyebrow">Todd Renard, REALTOR®</p>
       <p class="broker">Harbor Realty and Management Group</p>
-      <h1>Rental Calculator</h1>
     </div>
     <div class="actions">
       <button type="button" class="btn" id="btn-print">Download PDF</button>
       <button type="button" class="btn btn-sec" id="btn-clear">Clear my data</button>
     </div>
-  </div>
-  <div class="disclaimer">
-    <p class="wrap">Estimates only, not a rate quote, loan approval, tax or financial advice. Confirm terms with a lender and tax advisor.</p>
-    <p class="wrap educate">For educational purposes; not a loan offer. Todd Renard is a licensed real estate agent, not a lender.</p>
   </div>
 </header>
 <main id="main" class="wrap">
@@ -407,6 +411,8 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
         </label>
       </div>
       <p class="hint" id="loan-hint"></p>
+      <p class="example-loan-note" id="example-loan-note" hidden style="margin:8px 0 0;padding:8px 10px;background:var(--inset);border-left:4px solid var(--rust);border-radius:0 8px 8px 0;font-size:13px;line-height:1.45"></p>
+      <p class="example-loan-note" id="example-reserves-note" hidden style="margin:8px 0 0;padding:8px 10px;background:var(--inset);border-left:4px solid var(--rust);border-radius:0 8px 8px 0;font-size:13px;line-height:1.45"></p>
       <p class="example-apr" id="example-apr" hidden></p>
       <p class="note-loan" id="fha-block-note" hidden>FHA house hack is for 1–4 unit properties, so it isn’t available for this building. The loan type was switched to Conventional.</p>
       <p class="note-loan" id="multi-note" hidden>These Conventional and DSCR figures use 1–4 unit residential loan assumptions. They are not representative of commercial multifamily financing.</p>
@@ -1079,11 +1085,13 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
   ];
   function defaultState() {
     return {
-      price: 285000, unitCount: 1, rents: [2350], loanType: "conventional",
-      down: "", rate: "", term: "", balloon: 0,
-      propTax: 3400, insurance: 1700,
-      vacancy: 0.06, maintCapexPct: 0.10, mgmtPct: 0.08, otherMonthly: 0,
-      closingCosts: 6000, rehab: 0, otherInc: 50, appreciation: 0.03
+      /* v2 draft: property figures are the calculator's existing Rental A example (Rochester single-family).
+         Loan is an example, not Todd's past loan on that property: rate 7.21% = Freddie Mac PMMS 30-year fixed average, as of Dec 3, 2026 (rate tracker snapshot retrieved Dec 4, 2026 5:06 AM CT); term 30 years to match PMMS; down 20% is an example percent. */
+      price: 185000, unitCount: 1, rents: [2200], loanType: "conventional",
+      down: 0.20, rate: 0.0721, term: 30, balloon: 0,
+      propTax: 3354, insurance: 915,
+      vacancy: 0, maintCapexPct: 0, mgmtPct: 0, otherMonthly: 0,
+      closingCosts: 0, rehab: 40000, otherInc: 0, appreciation: 0.03
     };
   }
   function loanById(id) { return LOANS.find(l => l.id === id) || LOANS[0]; }
@@ -1502,6 +1510,69 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
     c: {down:0.20, rate:0.075, term:25, balloon:5, price:235000, unitCount:1, rents:[2224], propTax:3493, taxNote:" (est., county rates)", insurance:915, vacancy:0, maintCapexPct:0, mgmtPct:0, otherMonthly:0, otherInc:0, closingCosts:0, rehab:20000}
   };
 
+
+
+  function reservesAreZero() {
+    const z = function (v) { return Math.abs(Number(v) || 0) < 1e-9; };
+    return z(state.vacancy) && z(state.maintCapexPct) && z(state.mgmtPct);
+  }
+
+  function syncExampleReservesNote() {
+    const el = $("#example-reserves-note");
+    if (!el) return;
+    if (!reservesAreZero()) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = "Vacancy, maintenance, and management are set to $0 in this example; add your own to see a more realistic result.";
+    el.hidden = false;
+  }
+
+  function isExampleLoanOnScreen() {
+    const same = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    const sel = $("#example-select");
+    if (sel && sel.value) return false;
+    if (state.loanType !== "conventional") return false;
+    if (!same(state.down, 0.20)) return false;
+    if (!same(state.rate, 0.0721)) return false;
+    if (!same(state.term, 30)) return false;
+    const balloon = Number(state.balloon) || 0;
+    if (!same(balloon, 0)) return false;
+    return true;
+  }
+
+
+  function propertyMatchesRentalA() {
+    const ex = EXAMPLES.a;
+    if (!ex) return false;
+    const same = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    if (!same(state.price, ex.price) || !same(state.unitCount, ex.unitCount) ||
+        !same(state.propTax, ex.propTax) || !same(state.insurance, ex.insurance) ||
+        !same(state.vacancy, ex.vacancy) || !same(state.maintCapexPct, ex.maintCapexPct) ||
+        !same(state.mgmtPct, ex.mgmtPct) || !same(state.otherMonthly, ex.otherMonthly) ||
+        !same(state.otherInc, ex.otherInc) || !same(state.closingCosts, ex.closingCosts) ||
+        !same(state.rehab, ex.rehab)) return false;
+    const rents = Array.isArray(state.rents) ? state.rents : [];
+    if (rents.length < ex.rents.length) return false;
+    for (let i = 0; i < ex.rents.length; i++) {
+      if (!same(rents[i] || 0, ex.rents[i] || 0)) return false;
+    }
+    return true;
+  }
+
+  function syncExampleLoanNote(out) {
+    const el = $("#example-loan-note");
+    if (!el) return;
+    const r = out && out.result;
+    const show = isExampleLoanOnScreen() && r && !out.pendingLoan && typeof r.pi === "number";
+    if (!show) { el.hidden = true; el.textContent = ""; return; }
+    const nPay = Math.round(Number(state.term) * 12);
+    const usd2 = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const aprTxt = C.fmtApr(C.computeApr(r));
+    const propertyBit = propertyMatchesRentalA()
+      ? "The property figures are the Rental A example already in this calculator (Rochester single-family). "
+      : "";
+    el.textContent = "Example loan, filled in so you see a result right away. Every field is yours to edit. " + propertyBit + "The 7.21% rate is the Freddie Mac Primary Mortgage Market Survey® 30-year fixed national average as of Dec 3, 2026, which mostly reflects owner-occupied loans. The 30-year amortization matches that survey. The 20% down payment is an example. Example: " + nPay + " monthly payments of " + usd2(r.pi) + " principal and interest; no balloon. Example APR " + aprTxt + " (no lender points or fees are included in this tool). Not a rate quote, offer, or commitment to lend.";
+    el.hidden = false;
+  }
+
   function renderExTerms(out) {
     const el = $("#ex-terms");
     if (!el) return;
@@ -1763,12 +1834,12 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
     scale.ticks.forEach(function (t) {
       const y = yx(t);
       svg += "<line x1=\"" + pl + "\" x2=\"" + (W - pr) + "\" y1=\"" + y.toFixed(1) + "\" y2=\"" + y.toFixed(1) + "\" stroke=\"#E8D5C4\" stroke-width=\"1\" aria-hidden=\"true\"/>";
-      svg += "<text x=\"" + (pl - 4) + "\" y=\"" + (y + 3).toFixed(1) + "\" text-anchor=\"end\" font-size=\"9.5\" fill=\"#5C534C\" font-family=\"Helvetica Neue,Helvetica,Arial,sans-serif\" aria-hidden=\"true\">" + chartEscape(fmtAxisUsd(t)) + "</text>";
+      svg += "<text x=\"" + (pl - 4) + "\" y=\"" + (y + 3).toFixed(1) + "\" text-anchor=\"end\" font-size=\"9.5\" fill=\"#5C534C\" font-family=\"Roboto,Helvetica Neue,Helvetica,Arial,sans-serif\" aria-hidden=\"true\">" + chartEscape(fmtAxisUsd(t)) + "</text>";
     });
     const labelEvery = n <= 10 ? 1 : 5;
     rows.forEach(function (r, i) {
       if (labelEvery === 1 || r.year === 1 || r.year % labelEvery === 0) {
-        svg += "<text x=\"" + cx(i).toFixed(1) + "\" y=\"" + (H - 4) + "\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#5C534C\" font-family=\"Helvetica Neue,Helvetica,Arial,sans-serif\" aria-hidden=\"true\">" + (n <= 10 ? "Y" : "") + r.year + "</text>";
+        svg += "<text x=\"" + cx(i).toFixed(1) + "\" y=\"" + (H - 4) + "\" text-anchor=\"middle\" font-size=\"9.5\" fill=\"#5C534C\" font-family=\"Roboto,Helvetica Neue,Helvetica,Arial,sans-serif\" aria-hidden=\"true\">" + (n <= 10 ? "Y" : "") + r.year + "</text>";
       }
     });
     if (CHART.active >= n) CHART.active = n - 1;
@@ -1967,6 +2038,8 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
     renderSnap(out.result, out.pendingLoan);
     renderHoldChart(out);
     renderExTerms(out);
+    syncExampleLoanNote(out);
+    syncExampleReservesNote();
     const n = state.unitCount;
     $("#rent-total").textContent = n + (n === 1 ? " unit" : " units") + " · Total monthly rent " + C.fmtUsd(out.rentTotal, 0);
     $("#fha-note").hidden = state.loanType !== "fha";
@@ -2057,15 +2130,16 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
     return out.result;
   }
 
-  /* v4.11 fixed-host fit (framed only). The Wix host for this page has a fixed height that
-     scales with its width, and it does not follow the posted height. So in a frame the
-     calculator always posts the same height for the zoom design width: FIT_POSTED below,
-     in design px (342 wide on phones, 1000 wide on desktop), times the fit zoom.
+  /* v4.11 fixed-host fit (framed only). In a frame the calculator posts a fixed height
+     for the zoom design width: FIT_POSTED below, in design px (342 wide on phones,
+     1000 wide on desktop), times the fit zoom. The live Wix wrapper follows that posted
+     height (it is not a locked desktop box).
      - Shorter states: the KPIs / More detail card grows to fill the difference.
-     - Taller states (examples, loan terms, 2+ units): that card gets a shorter box and
-       scrolls inside, down to FIT_MIN_PANEL. Nothing else on the page changes.
-     Keep the Wix host at FIT_POSTED x (host width / design width). */
-  const FIT_POSTED = {mobile: 7130, desktop: 3490};
+     - Taller states: that card gets a shorter box and scrolls inside, down to FIT_MIN_PANEL.
+     v3.1: desktop 3612 so first-load notes (natural 3577 at 956, 3572 at 1154) keep
+     at least ~35 design-px of slack; Rental A with the past-loan box is shorter.
+     Keep the Wix host at FIT_POSTED x (host width / design width), or let it follow the postMessage. */
+  const FIT_POSTED = {mobile: 7130, desktop: 3612};
   const FIT_MIN_PANEL = {mobile: 420, desktop: 200};
   let fitBusy = false;
   // Optional content used to fill a fixed host. All hidden until fitToHost shows what fits.
