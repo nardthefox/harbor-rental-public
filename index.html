@@ -1086,9 +1086,9 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
   function defaultState() {
     return {
       /* v2 draft: property figures are the calculator's existing Rental A example (Rochester single-family).
-         Loan is an example, not Todd's past loan on that property: rate 7.21% = Freddie Mac PMMS 30-year fixed average, as of Dec 3, 2026 (rate tracker snapshot retrieved Dec 4, 2026 5:06 AM CT); term 30 years to match PMMS; down 20% is an example percent. */
+         Loan is an example, not Todd's past loan on that property: rate 7.23% = Freddie Mac PMMS 30-year fixed average, as of Dec 10, 2026 (https://www.freddiemac.com/pmms); term 30 years to match PMMS; down 20% is an example percent. */
       price: 185000, unitCount: 1, rents: [2200], loanType: "conventional",
-      down: 0.20, rate: 0.0721, term: 30, balloon: 0,
+      down: 0.20, rate: 0.0723, term: 30, balloon: 0,
       propTax: 3354, insurance: 915,
       vacancy: 0, maintCapexPct: 0, mgmtPct: 0, otherMonthly: 0,
       closingCosts: 0, rehab: 40000, otherInc: 0, appreciation: 0.03
@@ -1531,7 +1531,7 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
     if (sel && sel.value) return false;
     if (state.loanType !== "conventional") return false;
     if (!same(state.down, 0.20)) return false;
-    if (!same(state.rate, 0.0721)) return false;
+    if (!same(state.rate, C.defaultState().rate)) return false;
     if (!same(state.term, 30)) return false;
     const balloon = Number(state.balloon) || 0;
     if (!same(balloon, 0)) return false;
@@ -1566,10 +1566,11 @@ html.fit-mobile footer p,html.fit-mobile footer.site p{margin:0 0 4px}
     const nPay = Math.round(Number(state.term) * 12);
     const usd2 = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
     const aprTxt = C.fmtApr(C.computeApr(r));
+    const ratePct = (Number(state.rate) * 100).toFixed(2) + "%";
     const propertyBit = propertyMatchesRentalA()
       ? "The property figures are the Rental A example already in this calculator (Rochester single-family). "
       : "";
-    el.textContent = "Example loan, filled in so you see a result right away. Every field is yours to edit. " + propertyBit + "The 7.21% rate is the Freddie Mac Primary Mortgage Market Survey® 30-year fixed national average as of Dec 3, 2026, which mostly reflects owner-occupied loans. The 30-year amortization matches that survey. The 20% down payment is an example. Example: " + nPay + " monthly payments of " + usd2(r.pi) + " principal and interest; no balloon. Example APR " + aprTxt + " (no lender points or fees are included in this tool). Not a rate quote, offer, or commitment to lend.";
+    el.textContent = "Example loan, filled in so you see a result right away. Every field is yours to edit. " + propertyBit + "The " + ratePct + " rate is the Freddie Mac Primary Mortgage Market Survey® 30-year fixed national average as of Dec 10, 2026, which mostly reflects owner-occupied loans. The 30-year amortization matches that survey. The 20% down payment is an example. Example: " + nPay + " monthly payments of " + usd2(r.pi) + " principal and interest; no balloon. Example APR " + aprTxt + " (no lender points or fees are included in this tool). Not a rate quote, offer, or commitment to lend.";
     el.hidden = false;
   }
 
