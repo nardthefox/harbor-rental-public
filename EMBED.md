@@ -12,7 +12,7 @@ Published URL: https://nardthefox.github.io/harbor-rental-public/
   title="Rental Property Snapshot"
   src="https://nardthefox.github.io/harbor-rental-public/"
   loading="lazy"
-  style="width:100%;max-width:1200px;border:0;min-height:7800px;"
+  style="width:100%;max-width:1200px;border:0;min-height:6600px;"
   sandbox="allow-scripts allow-same-origin allow-modals"
 ></iframe>
 <script>
@@ -28,7 +28,7 @@ Published URL: https://nardthefox.github.io/harbor-rental-public/
 </script>
 ```
 
-The starting `min-height` avoids a short flash before the first resize message. The handler must set `frame.style.minHeight = "0"` (or set `min-height` to the reported height) **before** setting `height`. If it does not, the 7,800px starting `min-height` wins over a shorter desktop height and leaves a large blank gap below the page.
+The starting `min-height` avoids a short flash before the first resize message. The handler must set `frame.style.minHeight = "0"` (or set `min-height` to the reported height) **before** setting `height`. If it does not, the 6,600px starting `min-height` wins over a shorter desktop height and leaves a large blank gap below the page.
 
 ## Sandbox notes
 
@@ -40,11 +40,18 @@ The starting `min-height` avoids a short flash before the first resize message. 
 
 ## Recommended height
 
-The iframe posts its content height whenever the layout changes. Measured on the default starting figures (loan rate, down payment and term blank; More detail closed):
+The page opens empty. The iframe posts `{ source: "harbor-rental-snapshot", type: "resize", height }` after layout, and again after the snapshot’s open or close transition ends. Headless Chromium, real self-hosted fonts, More detail closed:
 
-- **Mobile (about 390px wide):** about **7,500px** tall (7,447px measured on the default starting figures, including the Example APR “Enter loan terms” line). Use a starting `min-height` of **7,800px** so the page is not clipped before the first resize message.
-- **Desktop (about 1,200–1,280px wide, two-column layout):** about **4,500px** tall (4,453px measured on the same default starting figures). Use a starting `min-height` of **4,700px** only if you serve a desktop-only starting height. For a single snippet that also works on phones before the first resize message, prefer the mobile starting height (**7,800px**) as in the example above, and rely on the handler to clear `min-height`.
+| Width | Empty (posted px) | Rental A, Year 1 loaded (posted px) |
+|---|---:|---:|
+| 320 | 2812 | 6313 |
+| 360 | 2708 | 5697 |
+| 390 | 2608 | 5448 |
+| 412 | 2608 | 5197 |
+| 430 | 2584 | 5075 |
+| 1280 | 1542 | 3279 |
+| 1920 | 1542 | 3279 |
 
-If the visitor opens “More detail,” adds many unit rows, or a balloon notice appears, the posted height will grow and the script above will stretch the frame. If `postMessage` is unavailable, use the mobile starting height so the page is not clipped on a phone.
+Use a starting `min-height` of **6,600px** so a phone is not clipped before the first resize message, including if the snapshot opens before that message lands. The handler then replaces that with the posted height. Adding units, opening More detail, or a balloon note will post a taller height.
 
-The calculator is comfortable from about 360px up to 1200px wide. On a wider parent, cap the iframe (`max-width: 1200px`) and center it.
+The content column is 1,120px max. The page is comfortable from 320px wide up. On a wider parent, cap the iframe (`max-width: 1200px`) and center it. The calculator centers its own 1,120px column inside a wider frame.
