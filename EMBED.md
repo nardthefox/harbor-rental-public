@@ -12,7 +12,7 @@ Published URL: https://nardthefox.github.io/harbor-rental-public/
   title="Rental Property Snapshot"
   src="https://nardthefox.github.io/harbor-rental-public/"
   loading="lazy"
-  style="width:100%;max-width:1200px;border:0;min-height:6600px;"
+  style="width:100%;max-width:1200px;border:0;min-height:7000px;"
   sandbox="allow-scripts allow-same-origin allow-modals"
 ></iframe>
 <script>
@@ -28,7 +28,7 @@ Published URL: https://nardthefox.github.io/harbor-rental-public/
 </script>
 ```
 
-The starting `min-height` avoids a short flash before the first resize message. The handler must set `frame.style.minHeight = "0"` (or set `min-height` to the reported height) **before** setting `height`. If it does not, the 6,600px starting `min-height` wins over a shorter desktop height and leaves a large blank gap below the page.
+The starting `min-height` avoids a short flash before the first resize message. The handler must set `frame.style.minHeight = "0"` (or set `min-height` to the reported height) **before** setting `height`. If it does not, the 7,000px starting `min-height` wins over a shorter desktop height and leaves a large blank gap below the page.
 
 ## Sandbox notes
 
@@ -44,14 +44,18 @@ The page opens empty. The iframe posts `{ source: "harbor-rental-snapshot", type
 
 | Width | Empty (posted px) | Rental A, Year 1 loaded (posted px) |
 |---|---:|---:|
-| 320 | 2812 | 6313 |
-| 360 | 2708 | 5697 |
-| 390 | 2608 | 5448 |
-| 412 | 2608 | 5197 |
-| 430 | 2584 | 5075 |
-| 1280 | 1542 | 3279 |
-| 1920 | 1542 | 3279 |
+| 320 | 2812 | 6708 |
+| 342 | 2788 | 6325 |
+| 360 | 2708 | 6052 |
+| 390 | 2608 | 5768 |
+| 412 | 2608 | 5507 |
+| 430 | 2584 | 5352 |
+| 956 | 1562 | 3313 |
+| 1280 | 1542 | 3233 |
+| 1920 | 1542 | 3233 |
 
-Use a starting `min-height` of **6,600px** so a phone is not clipped before the first resize message, including if the snapshot opens before that message lands. The handler then replaces that with the posted height. Adding units, opening More detail, or a balloon note will post a taller height.
+With More detail open after Rental A Year 1, the posted height is 6,606px at 342px wide and 3,575px at 956px wide.
+
+Use a starting `min-height` of **7,000px** so a phone is not clipped before the first resize message, including if the snapshot opens before that message lands. The handler then replaces that with the posted height. Adding units or a balloon note will post a taller height.
 
 The content column is 1,120px max. The page is comfortable from 320px wide up. On a wider parent, cap the iframe (`max-width: 1200px`) and center it. The calculator centers its own 1,120px column inside a wider frame.

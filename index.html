@@ -155,8 +155,14 @@ h3{font-size:21px;line-height:1.2}
 .sw.short{background:repeating-linear-gradient(135deg,var(--white) 0 4px,var(--rust) 4px 6px);border:1px solid var(--rust)}
 .sw.rehab{background:var(--taupe)}
 .legend .tot{border-top:1.5px solid var(--taupe);padding-top:8px;font-weight:700}
-.decade-svg{width:100%;height:auto;display:block}
-.decade-svg text{font-family:var(--body);fill:var(--ink)}
+.decade-ends{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 8px}
+.decade-ends p{margin:0;font-size:14px;font-weight:700;line-height:1.3}
+.decade-plot{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:6px;align-items:stretch}
+.decade-y{position:relative;height:260px}
+.decade-y span{position:absolute;right:0;font-size:12px;line-height:1;white-space:nowrap}
+.decade-svg{width:100%;height:260px;display:block}
+.decade-x{position:relative;height:20px;margin:6px 0 0 62px}
+.decade-x span{position:absolute;top:0;font-size:12px;line-height:1.2;white-space:nowrap}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
 .foot .disc{margin:0;flex:1 1 240px;font-size:13px}
 .jump{position:fixed;left:0;right:0;bottom:16px;margin-inline:auto;width:max-content;background:var(--rust);color:var(--white);text-decoration:none;font-weight:700;border-radius:999px;padding:12px 18px;box-shadow:0 6px 18px rgba(45,45,45,.25);z-index:20}
@@ -173,6 +179,7 @@ footer.site p{margin:0 0 6px}
   .chart-wide{grid-column:1/-1}
   .shells{grid-template-columns:repeat(4,1fr)}
   .results{padding:32px 36px 28px}
+  .decade-y,.decade-svg{height:320px}
 }
 @media (min-width:900px){
   .jump{display:none !important}
@@ -992,57 +999,22 @@ footer.site p{margin:0 0 6px}
     if (!s || s.loanType === "cash") return true;
     return isFilledNumber(s.down) && isFilledNumber(s.rate) && isFilledNumber(s.term) && Number(s.term) > 0;
   }
-  function pendingLoanKpi(key, label) {
-    return {
-      key: key, label: label, value: null, display: "Enter loan terms",
-      rate: {tone:"pending", rating:"", mean:"Enter a down payment, interest rate and amortization to see this figure.", bench:""}
-    };
-  }
   function computeSnapshot(s) {
     if (!loanTermsReady(s)) {
       const op = Object.assign({}, s, {loanType:"cash", down:1, rate:0, term:30, balloon:0});
       const input = toEngineInput(op);
       const result = RA.compute(input, {programs: RA.PROGRAMS, useOverrides: true});
-      const rent = rentTotal(s);
-      const onePct = (s.price > 0) ? rent / s.price : 0;
-      const exp = (result.gpi > 0) ? (result.gpi - result.noim) / result.gpi : 0;
-      const kpis = [
-        pendingLoanKpi("cf", "Monthly cash flow"),
-        pendingLoanKpi("coc", "Cash-on-cash return"),
-        {key:"cap", label:"Cap rate", value: result.cap, display: fmtPct(result.cap, 2), rate: rateCap(result.cap)},
-        pendingLoanKpi("dscr", "DSCR (rent ÷ PITIA)"),
-        {key:"one", label:"1% rule (rent ÷ price)", value: onePct, display: fmtPct(onePct, 2), rate: rateOnePct(onePct)},
-        {key:"exp", label:"Expense ratio", value: exp, display: fmtPct(exp, 1), rate: rateExpense(exp)}
-      ];
       const safe = Object.assign({}, result, {
         cfm: null, cfa: null, coc: null, dscrl: null, dscrn: null,
         pi: null, cashin: null, balloond: null, pitia: null, loan: null,
         pendingLoan: true
       });
-      return {input, result: safe, kpis: kpis, rentTotal: rent, pendingLoan: true};
+      return {input, result: safe, rentTotal: rentTotal(s), pendingLoan: true};
     }
     const input = toEngineInput(s);
     const result = RA.compute(input, {programs: RA.PROGRAMS, useOverrides: true});
-    return {input, result, kpis: kpisFrom(result, s), rentTotal: rentTotal(s), pendingLoan: false};
+    return {input, result, rentTotal: rentTotal(s), pendingLoan: false};
   }
-  function fmtUsd(v, d) {
-    if (typeof v !== "number" || !isFinite(v)) return "—";
-    return v.toLocaleString("en-US", {style:"currency", currency:"USD", minimumFractionDigits:d, maximumFractionDigits:d});
-  }
-  function fmtPct(v, places) {
-    if (typeof v !== "number" || !isFinite(v)) return "—";
-    return (v * 100).toFixed(places == null ? 2 : places) + "%";
-  }
-  function fmtX(v) {
-    if (typeof v !== "number" || !isFinite(v)) return "—";
-    return v.toFixed(3) + "x";
-  }
-  function roundPlaces(v, places) {
-    if (typeof v !== "number" || !isFinite(v)) return v;
-    const f = Math.pow(10, places);
-    return Math.round(v * f) / f;
-  }
-  // Rate the value the reader actually sees, so a card cannot show 1.25× in amber.
   function bandUsd0(v) {
     const s = v.toLocaleString("en-US", {style:"currency", currency:"USD", minimumFractionDigits:0, maximumFractionDigits:0});
     const neg = /[-−(]/.test(s);
@@ -1051,133 +1023,7 @@ footer.site p{margin:0 0 6px}
   }
   function bandRatio(v, pctDecimals) { return Number((v * 100).toFixed(pctDecimals)) / 100; }
   function bandX(v) { return Number(v.toFixed(3)); }
-  function ok(r, m, b) { return {tone:"ok", rating:r, mean:m, bench:b}; }
-  function amber(r, m, b) { return {tone:"amber", rating:r, mean:m, bench:b}; }
-  function fail(r, m, b) { return {tone:"fail", rating:r, mean:m, bench:b}; }
-  function na(r, m, b) { return {tone:"na", rating:r, mean:m || "", bench:b || ""}; }
-  function rateCashFlow(v) {
-    if (typeof v !== "number") return na("Not available");
-    v = bandUsd0(v);
-    if (v > 100) return ok("Solid", "After the costs you entered, this property would pay you each month.", "What good looks like: cash flow is positive, with some room for a vacancy or a repair.");
-    if (v >= 0) return amber("Thin", "It pencils positive, but the cushion is thin — one empty month or a repair could wipe it out.", "What good looks like: cash flow is clearly positive, not just barely above zero.");
-    if (v >= -100) return amber("Near break-even", "You’d be close to breaking even, and likely writing a small check some months.", "What good looks like: the property pays you after the mortgage and operating costs.");
-    return fail("Short", "On these numbers, you’d be writing a check each month to keep the property going.", "What good looks like: monthly cash flow is positive after costs and the loan.");
-  }
-  function rateCoc(v) {
-    if (v === "Infinite (no cash left in deal)") return amber("Unusual", "You’d have little or no cash left in the deal, so the percentage return is not meaningful in the usual way.", "What good looks like: many investors screen leveraged rentals around 8–12% cash-on-cash, depending on the market and the risk.");
-    if (typeof v !== "number") return na("Not available");
-    v = bandRatio(v, 2);
-    if (v >= 0.08) return ok("On screen", "Your annual cash flow is at least 8% of the cash you put in, a common starting screen for a leveraged rental.", "What good looks like: many investors aim for about 8–12% cash-on-cash. Your target may be higher or lower.");
-    if (v >= 0.05) return amber("Modest", "The cash return on the money you put in is modest — below the 8–12% range many investors use as a first screen.", "What good looks like: about 8–12% is a common starting screen; under 5% is often a warning to look harder at price or financing.");
-    return fail("Low", "The cash return is under 5% (or negative). That can still be a strategy in some markets, but it is a weak screen on this measure.", "What good looks like: about 8–12% is a common starting screen for a leveraged rental.");
-  }
-  function rateCap(v) {
-    if (typeof v !== "number") return na("Not available");
-    v = bandRatio(v, 2);
-    if (v >= 0.06) return ok("On screen", "If you paid cash, the property’s yearly net income would be at least 6% of the price — a comfortable screen in many markets.", "What good looks like: about 6–8% is often cited as a solid general screen; higher-priced markets often run lower.");
-    if (v >= 0.04) return amber("In range for some markets", "A 4–6% cap rate is common in higher-priced or lower-risk areas. Compare it to similar properties nearby, not to a national average.", "What good looks like: many investors treat about 6% and up as a comfortable general screen; 4–6% can still be normal where prices are high.");
-    return fail("Low yield", "The cap rate is under 4%. The property may depend on appreciation, very cheap financing, or a value-add plan to work.", "What good looks like: about 6–8% is often cited as a solid general screen; it varies widely by market.");
-  }
-  function rateDscr(v) {
-    if (typeof v !== "number") return na("No loan", "There is no mortgage, so DSCR does not apply.", "What good looks like: on a loan, many DSCR lenders start around 1.00× and some want 1.20–1.25×. Purchase programs are often 1.20× or higher.");
-    v = bandX(v);
-    if (v >= 1.25) return ok("Comfortable", "Gross rent covers the full housing payment (PITIA) by 1.25× or more — a common bar for stronger DSCR terms.", "What good looks like: 1.00× is a common minimum; 1.20–1.25× is a common bar for better terms.");
-    if (v >= 1.00) return amber("Meets a common minimum", "Rent covers the payment, but just at or above 1.00×. Some lenders will consider this; others want 1.20–1.25×.", "What good looks like: 1.00× is a common minimum; 1.20–1.25× is often preferred.");
-    return fail("Short of 1.00×", "Gross rent does not fully cover the housing payment. Some programs allow a ratio under 1.00× at a lower loan-to-value, but it is a tighter deal.", "What good looks like: 1.00× is a common minimum; 1.20–1.25× is often preferred.");
-  }
-  function rateOnePct(v) {
-    if (typeof v !== "number") return na("Not available");
-    v = bandRatio(v, 2);
-    if (v >= 0.01) return ok("Hits the screen", "Monthly rent is at least 1% of the purchase price, the classic quick filter.", "What good looks like: monthly rent around 1% of price. This ignores taxes, repairs and the loan — use it to sort, not to decide.");
-    if (v >= 0.0075) return amber("Close, short of 1%", "Rent is under the 1% screen but not far from it. That’s common in higher-priced markets and still worth a full look at cash flow.", "What good looks like: 1% of price is the usual first filter. Many good deals in expensive markets miss it.");
-    return fail("Below the screen", "Rent is well under 1% of the price. The deal would need unusually low costs, cheap financing, or another reason to work.", "What good looks like: monthly rent around 1% of price, as a first filter only.");
-  }
-  function rateExpense(v) {
-    if (typeof v !== "number") return na("Not available");
-    v = bandRatio(v, 1);
-    if (v <= 0.50) return ok("At or under 50%", "Vacancy and operating costs take half or less of potential rent, in line with the common “50% rule” planning shortcut.", "What good looks like: a common shortcut is that about half of the rent goes to vacancy and operating costs (not the mortgage) over time.");
-    if (v <= 0.65) return amber("Above the 50% shortcut", "Operating costs are eating more than half of potential rent. The deal can still work, but cash flow will be tighter.", "What good looks like: many investors plan around 50% of rent for vacancy and operating costs, before the mortgage.");
-    return fail("High costs", "Vacancy and operating costs take more than 65% of potential rent, leaving little room for a mortgage or a surplus.", "What good looks like: a common planning shortcut is about 50% of rent for vacancy and operating costs.");
-  }
-
-  // Example APR (nominal, 12 x monthly unit-period rate), in the spirit of Reg Z Appendix J.
-  // Prepaid finance charges = points + lender fees + financed upfront MI/MIP.
-  // Payment stream is monthly P&I plus MI/MIP from the engine schedule, and a balloon if set.
-  // Property tax, homeowners insurance and HOA are not finance charges and are not in the APR.
-  function npvMonthly(rate, cashflows) {
-    let s = 0;
-    for (let t = 0; t < cashflows.length; t++) {
-      s += cashflows[t] / Math.pow(1 + rate, t);
-    }
-    return s;
-  }
-  function solveMonthlyRate(cashflows) {
-    if (!cashflows || cashflows.length < 2) return null;
-    const npv0 = npvMonthly(0, cashflows);
-    if (Math.abs(npv0) < 1e-8) return 0;
-    let lo = 0, hi = 0.05;
-    let fLo = npvMonthly(lo, cashflows), fHi = npvMonthly(hi, cashflows);
-    for (let i = 0; i < 24 && fLo * fHi > 0; i++) {
-      hi = Math.min(hi * 1.6, 2);
-      fHi = npvMonthly(hi, cashflows);
-    }
-    if (fLo * fHi > 0) return null;
-    for (let i = 0; i < 80; i++) {
-      const mid = (lo + hi) / 2;
-      const f = npvMonthly(mid, cashflows);
-      if (fLo * f <= 0) { hi = mid; fHi = f; }
-      else { lo = mid; fLo = f; }
-    }
-    return (lo + hi) / 2;
-  }
-  function aprCashflows(result) {
-    const loan = result && result.loan;
-    if (!(typeof loan === "number") || loan <= 0) return null;
-    const fees = (result.terms && Number(result.terms.fees)) || 0;
-    const pointsd = Number(result.pointsd) || 0;
-    const ufmid = Number(result.ufmid) || 0;
-    const amountFinanced = loan - pointsd - fees - ufmid;
-    if (amountFinanced <= 0) return null;
-    const balloonYrs = (result.terms && Number(result.terms.balloon)) || 0;
-    const amortYrs = (result.terms && Number(result.terms.amort)) || 0;
-    const nper = Math.round((balloonYrs > 0 ? balloonYrs : amortYrs) * 12);
-    if (nper <= 0 || !result.months || result.months.length < nper) return null;
-    const cfs = new Array(nper + 1);
-    cfs[0] = amountFinanced;
-    for (let t = 1; t <= nper; t++) {
-      const mo = result.months[t - 1];
-      let pay = (mo && (Number(mo.pi) || 0) + (Number(mo.mi) || 0)) || 0;
-      if (balloonYrs > 0 && t === nper) pay += Number(mo.end) || 0;
-      cfs[t] = -pay;
-    }
-    return { amountFinanced, nper, cashflows: cfs, prepaidFinanceCharges: pointsd + fees + ufmid };
-  }
-  function computeApr(result) {
-    const pack = aprCashflows(result);
-    if (!pack) return null;
-    const monthly = solveMonthlyRate(pack.cashflows);
-    if (monthly == null || !isFinite(monthly) || monthly < 0) return null;
-    return monthly * 12; // nominal annual percentage rate
-  }
-  function fmtApr(v) {
-    if (typeof v !== "number" || !isFinite(v)) return "n/a";
-    return (v * 100).toFixed(3) + "%";
-  }
-  function kpisFrom(result, s) {
-    const rent = result.rent;
-    const onePct = (s.price > 0) ? rent / s.price : 0;
-    const exp = (result.gpi > 0) ? (result.gpi - result.noim) / result.gpi : 0;
-    const dscr = result.dscrl;
-    return [
-      {key:"cf", label:"Monthly cash flow", value: result.cfm, display: fmtUsd(result.cfm, 0), rate: rateCashFlow(result.cfm)},
-      {key:"coc", label:"Cash-on-cash return", value: result.coc, display: typeof result.coc === "number" ? fmtPct(result.coc, 2) : result.coc, rate: rateCoc(result.coc)},
-      {key:"cap", label:"Cap rate", value: result.cap, display: fmtPct(result.cap, 2), rate: rateCap(result.cap)},
-      {key:"dscr", label:"DSCR (rent ÷ PITIA)", value: dscr, display: typeof dscr === "number" ? fmtX(dscr) : "n/a", rate: rateDscr(typeof dscr === "number" ? dscr : null)},
-      {key:"one", label:"1% rule (rent ÷ price)", value: onePct, display: fmtPct(onePct, 2), rate: rateOnePct(onePct)},
-      {key:"exp", label:"Expense ratio", value: exp, display: fmtPct(exp, 1), rate: rateExpense(exp)}
-    ];
-  }
-  const API = {LOANS, MAX_UNITS, defaultState, loanById, rentTotal, toEngineInput, computeSnapshot, kpisFrom, loanTermsReady, isFilledNumber, fmtUsd, fmtPct, fmtX, bandUsd0, bandRatio, bandX, rateCashFlow, rateCoc, rateCap, rateDscr, rateOnePct, rateExpense, computeApr, aprCashflows, solveMonthlyRate, fmtApr};
+  const API = {LOANS, MAX_UNITS, defaultState, loanById, rentTotal, toEngineInput, computeSnapshot, loanTermsReady, isFilledNumber, bandUsd0, bandRatio, bandX};
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   root.RentalSnapshotCore = API;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -1254,7 +1100,7 @@ const COPY = {
   year3: "Year 3",
   yearHelp: "Year 1 is the first year I owned it. Year 3 is the third.",
   yearNa: "Year 3: not available yet",
-  assumeEx: "Repairs ($500 a year per unit), vacancy ($0), and management ($0, self-managed) are editable starting assumptions. They are not guarantees and not my repair history. Closing costs and other income are $0, as in my records.",
+  assumeEx: "Example numbers are averages and roughly accurate for display, not exact records. Repairs ($500 a year per unit), vacancy ($0), and management ($0, self-managed) are editable starting assumptions. They are not guarantees or my repair history. Presets use a flat $915 a year for insurance. Upfront rehab is rounded ($40,000, $40,000, and $20,000), not exact bills. Closing costs and other income are $0, as in my records.",
   assumeOwn: "Any cost left at $0 or blank is not counted. Add repairs and vacancy to test a more cautious case.",
   capCompare: "The cap rate example on the Rentals page counts taxes and insurance only. These examples also count repairs.",
   snap: "Your deal snapshot",
@@ -1335,7 +1181,7 @@ const COPY = {
   multiNote: "These Conventional and DSCR figures use 1–4 unit residential loan assumptions. They are not representative of commercial multifamily financing."
 };
 
-/* Eagle Rock portal rates confirmed by Todd, Dec 12, 2026: A 7.75%, B 6.5%, C 6.75%. */
+/* Preset note rates Todd confirmed Dec 12, 2026: A 7.75%, B 6.5%, C 6.75%. All three use a 5-year balloon. */
 const PRESETS = {
   A: {
     1: {calendar: 2024, price: 185000, rehab: 40000, rate: 0.0775, rent: 2075, tax: 2546},
@@ -1982,59 +1828,68 @@ const PRESETS = {
       max = Math.max(max, p.bal, p.cf + p.pd, 0);
     });
     const span = (max - min) || 1;
-    max += span * 0.14;
+    max += span * 0.08;
     if (min < 0) min -= span * 0.08;
-    const W = 640, H = 300, L = 54, R = 12, T = 16, B = 32;
-    const iw = W - L - R, ih = H - T - B;
-    const X = (i) => L + iw * (i / 10);
-    const Y = (v) => T + (max - v) / (max - min) * ih;
+    const pad = 8;
+    const X = (i) => pad + (i / 10) * (100 - pad * 2);
+    const Y = (v) => pad + (max - v) / (max - min) * (100 - pad * 2);
     function poly(top, bot) {
-      const a = pts.map((p) => X(p.i).toFixed(1) + "," + Y(top(p)).toFixed(1));
-      const b = pts.slice().reverse().map((p) => X(p.i).toFixed(1) + "," + Y(bot(p)).toFixed(1));
+      const a = pts.map((p) => X(p.i).toFixed(2) + "," + Y(top(p)).toFixed(2));
+      const b = pts.slice().reverse().map((p) => X(p.i).toFixed(2) + "," + Y(bot(p)).toFixed(2));
       return a.concat(b).join(" ");
     }
-    const narrow = ((host.clientWidth || $("snapshot").clientWidth || window.innerWidth) < 520);
-    let ticks = "";
     const raw = (max - min) / 4;
     const pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
     const err = raw / pow;
     const step = err >= 5 ? 10 * pow : err >= 2 ? 5 * pow : pow;
-    for (let v = Math.ceil(min / step) * step; v <= max + step * 0.2; v += step) {
-      const y = Y(v);
-      ticks += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="#CBC4BE" stroke-width="1"/>';
-      ticks += '<text x="' + (L - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12">' + esc(compact(v)) + "</text>";
-    }
-    let xl = "";
-    pts.forEach((p) => {
-      if (narrow && p.i % 2 && p.i !== 10) return;
-      const name = p.i === 0 ? "Buy" : ("Yr " + p.i);
-      xl += '<text x="' + X(p.i).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="12">' + name + "</text>";
+    const yTicks = [];
+    for (let v = Math.ceil((min - step * 0.01) / step) * step; v <= max + step * 0.01; v += step) yTicks.push(v);
+    if (!yTicks.some((v) => Math.abs(v) < step * 0.01)) yTicks.push(0);
+    yTicks.sort((a, b) => b - a);
+    let grid = "";
+    yTicks.forEach((v) => {
+      const y = Y(v).toFixed(2);
+      grid += '<line x1="' + pad + '" x2="' + (100 - pad) + '" y1="' + y + '" y2="' + y + '" stroke="#CBC4BE" stroke-width="0.4"/>';
     });
     const cfNeg = last.cf < 0;
     const areaCf = '<polygon class="area" points="' + poly((p) => p.cf, () => 0) + '" fill="' + (cfNeg ? "url(#dh)" : "#A0522D") + '" opacity="0.95"/>';
     const areaPd = loan0 > 0 ? '<polygon class="area" points="' + poly((p) => p.cf + p.pd, (p) => p.cf) + '" fill="#CBC4BE"/>' : "";
     let line = "";
     if (loan0 > 0) {
-      const d = pts.map((p) => X(p.i).toFixed(1) + "," + Y(p.bal).toFixed(1)).join(" ");
-      line = '<polyline class="loan-line" points="' + d + '" fill="none" stroke="#2D2D2D" stroke-width="3" stroke-linejoin="round"/>';
+      const d = pts.map((p) => X(p.i).toFixed(2) + "," + Y(p.bal).toFixed(2)).join(" ");
+      line = '<polyline class="loan-line" points="' + d + '" fill="none" stroke="#2D2D2D" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>';
     }
-    const endX = X(10);
-    let ends = "";
-    if (loan0 > 0) {
-      ends += '<text x="' + (endX - 4).toFixed(1) + '" y="' + (Y(last.bal) - 8).toFixed(1) + '" text-anchor="end" font-size="13" font-weight="700">' + esc(fill(COPY.endBal, {amount: compact(last.bal)})) + "</text>";
-    }
-    ends += '<text x="' + (endX - 4).toFixed(1) + '" y="' + (Y(last.cf + last.pd) + 16).toFixed(1) + '" text-anchor="end" font-size="13" font-weight="700">' + esc(fill(COPY.endTogether, {amount: compact(last.cf + last.pd)})) + "</text>";
     const startTxt = money0(loan0);
     const endTxt = money0(last.bal);
     const pdTxt = money0(last.pd);
     const cfTxt = money0(last.cf);
     const desc = (!what && loan0 > 0) ? fill(COPY.decAria, {start: startTxt, end: endTxt, paydown: pdTxt, cumulative: cfTxt}) : (what ? $("dec-q").textContent : COPY.noLoan + " " + COPY.legCum + " " + cfTxt);
-    host.innerHTML = '<svg class="decade-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-labelledby="dec-title dec-desc">' +
-      "<title id=\"dec-title\">" + esc(COPY.decTitle) + "</title><desc id=\"dec-desc\">" + esc(desc) + "</desc>" +
-      '<defs><pattern id="dh" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(135)"><rect width="8" height="8" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="8" stroke="#A0522D" stroke-width="2"/></pattern></defs>' +
-      ticks + areaCf + areaPd + line + ends + xl +
-      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#2D2D2D" stroke-width="1.5"/>' +
-      "</svg>";
+    const ends = [];
+    if (loan0 > 0) ends.push("<p class=\"decade-label\">" + esc(fill(COPY.endBal, {amount: compact(last.bal)})) + "</p>");
+    ends.push("<p class=\"decade-label\">" + esc(fill(COPY.endTogether, {amount: compact(last.cf + last.pd)})) + "</p>");
+    const yHtml = yTicks.map((v) => {
+      const top = Y(v);
+      return '<span style="top:' + top.toFixed(2) + '%;transform:translateY(-50%)">' + esc(compact(v)) + "</span>";
+    }).join("");
+    const avail = Math.max(160, (host.clientWidth || window.innerWidth) - 80);
+    const xStep = avail < 420 ? 5 : (avail < 760 ? 2 : 1);
+    const years = [];
+    for (let i = 0; i <= 10; i += xStep) years.push(i);
+    if (years[years.length - 1] !== 10) years.push(10);
+    const xHtml = years.map((i) => {
+      const left = X(i);
+      const anchor = i === 0 ? "translateX(0)" : (i === 10 ? "translateX(-100%)" : "translateX(-50%)");
+      const name = i === 0 ? "Buy" : ("Yr " + i);
+      return '<span style="left:' + left.toFixed(2) + '%;transform:' + anchor + '">' + name + "</span>";
+    }).join("");
+    host.innerHTML = '<div class="decade-ends">' + ends.join("") + '</div>' +
+      '<div class="decade-plot"><div class="decade-y" aria-hidden="true">' + yHtml + '</div>' +
+      '<svg class="decade-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="dec-title dec-desc">' +
+      '<title id="dec-title">' + esc(COPY.decTitle) + '</title><desc id="dec-desc">' + esc(desc) + '</desc>' +
+      '<defs><pattern id="dh" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(135)"><rect width="4" height="4" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="4" stroke="#A0522D" stroke-width="0.7"/></pattern></defs>' +
+      grid + areaCf + areaPd + line +
+      '<line x1="' + pad + '" x2="' + (100 - pad) + '" y1="' + Y(0).toFixed(2) + '" y2="' + Y(0).toFixed(2) + '" stroke="#2D2D2D" stroke-width="0.45"/>' +
+      '</svg></div><div class="decade-x" aria-hidden="true">' + xHtml + '</div>';
     if (armDraw && loan0 > 0) {
       const pl = host.querySelector(".loan-line");
       if (pl && !motionOff()) {
