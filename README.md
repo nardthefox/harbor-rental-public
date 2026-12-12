@@ -1,8 +1,8 @@
 # Rental Property Snapshot
 
-A short rental-property calculator from **Todd Renard, REALTOR®**, Harbor Realty and Management Group. Enter a price, rents, a simple loan and a few costs — about two minutes — and read six headline KPIs with a plain-English note on what “good” often looks like.
+A rental calculator from **Todd Renard, REALTOR®**, Harbor Realty and Management Group. It opens empty. Enter a purchase price and rent and the deal snapshot unfolds underneath: monthly cash flow, cash-on-cash return, cap rate, cash needed at closing, and a 10-year principal and cash-flow chart.
 
-This page is for educational purposes; it is not a loan offer. Todd Renard is a licensed real estate agent, not a lender.
+This page is for educational purposes. It is not a current rate or offer of credit. Todd Renard is a licensed real estate salesperson with Harbor Realty and Management Group, not a lender.
 
 ## How to open it
 
@@ -20,19 +20,21 @@ To embed the calculator in a page (for example at toddrenard.com/rental-calculat
 
 - **Units:** buttons for 1, 2, 3 or 4 units (a house through a fourplex). **Add more units** grows the rent roll one row at a time, up to 50. Empty extra rows can be removed. FHA house hack is available only for 1–4 units; if you add a fifth unit, the loan type switches to Conventional and FHA is disabled. Conventional and DSCR terms shown for 5 or more units are example 1–4 unit residential terms, not commercial multifamily financing.
 - **Loan type:** Conventional, DSCR, FHA house hack, or Cash. Interest rate, down payment and amortization start blank and stay blank when you switch types — you enter those figures. Cash has no mortgage, so those fields do not apply. This is not a quote and not an offer to lend.
-- **Example APR:** shown once you enter loan terms, as a nominal annual percentage rate (twelve times the monthly unit-period rate), estimated from the interest rate you entered, plus points, lender fees, and any mortgage insurance, in the spirit of Regulation Z Appendix J. Property tax and homeowners insurance are not included. It is an estimate only — not a quote, not a closing disclosure, and not an advertised credit term. A cash purchase shows n/a.
-- **Balloon after (years):** optional. Leave blank or 0 if there is no balloon. The monthly payment still uses the amortization term, even if a balloon comes due sooner. When a balloon year is set, the remaining loan balance is shown in plain English. Refinance terms are not guaranteed, and the estimate is flagged in amber.
-- **Costs:** annual tax and insurance, vacancy %, an ongoing monthly maintenance + CapEx *reserve* (% of rent), management % of rent, other monthly costs, and an optional **upfront rehab / CapEx** one-time amount (default 0). The upfront amount is added to cash invested so cash-on-cash reflects it. It is not the same as the ongoing monthly reserve.
-- **Six KPI cards**, each with a value, a green / amber / red rule-of-thumb rating, a one-sentence “what this means,” and a “what good looks like” line. Ratings use the same rounded figure the card displays.
+- **Example APR:** not shown. Todd approved dropping it, and the calculation is not in this page.
+- **Balloon after (years):** optional. Leave blank or 0 if there is no balloon. The monthly payment still uses the amortization term, even if a balloon comes due sooner. When a balloon year is set, the remaining loan balance is shown in plain English. Refinance terms are not guaranteed.
+- **Costs:** annual tax and insurance, vacancy %, maintenance + CapEx as dollars per year per unit (examples start at $500), management % of rent, other monthly costs, closing costs as a percent of price, and an optional **upfront rehab / CapEx** one-time amount. Cash-on-cash uses down payment + closing costs + upfront rehab. Lender points and fees can be entered under More detail and are not part of that total.
+- **Snapshot:** a rust monthly cash-flow card, then cash-on-cash, cap rate, and total cash needed. Rule-of-thumb badges use the same thresholds as before, in words only (no green, amber, or red). DSCR, the 1% rule, and the expense ratio sit on a “More measures” row.
 - **KPIs of a successful rental** — a short educational list of the same six ideas, plus a reminder that rules of thumb vary.
 - **More detail (optional, collapsed):** example closing costs, other income, an appreciation assumption, and a five-year equity snapshot.
 - **Download PDF** uses the browser print dialog and a print stylesheet. It produces a 1–2 page KPI summary. Printing still works when the page is embedded in an iframe, as long as the iframe allows dialogs (see `EMBED.md`).
 
-Property, rent and operating-cost figures are pre-filled so you can see how the cards behave. Loan rate, down payment and term start blank; until you enter them, loan-dependent results (cash flow, cash-on-cash, DSCR, cash invested, P&I, balloon and Example APR) show “Enter loan terms.” Cap rate, the 1% rule and the expense ratio still calculate because they do not depend on a loan. FHA house hack treats unit 1 as the home you’d live in, so that unit’s rent is not counted as income. If a conventional down payment is under 20%, mortgage insurance is included in the estimated payment. Cash has no mortgage, so DSCR is n/a.
+The form opens empty. The snapshot stays folded until purchase price and total rent are both greater than zero, or until a Try an example preset is loaded. Until loan terms are entered, cash flow, cash-on-cash, and DSCR say “Add loan terms.” Cap rate, the 1% rule, and the expense ratio still calculate. FHA house hack treats unit 1 as the home you’d live in, so that unit’s rent is not counted as income. If a conventional down payment is under 20%, mortgage insurance is included in the estimated payment. Cash has no mortgage, so the DSCR chip reads “DSCR n/a, no loan.”
+
+Try an example loads five Rochester single-family presets: Rental A and B at Year 1 and Year 3, and Rental C at Year 1. Rental C Year 3 is not available. Repairs start at $500 a year per unit, vacancy at 0%, management at 0% (self-managed), insurance at a flat $915 a year, and closing costs and other income at $0. Upfront rehab in the presets is rounded: $40,000, $40,000, and $20,000. Rates Todd confirmed: 7.75% on A, 6.5% on B, and 6.75% on C. All three use a 5-year balloon.
 
 ## KPI bands (rules of thumb, not advice)
 
-Green, amber and red are **general rules of thumb**. They vary by market, strategy and lender. They are not a loan decision, not a valuation, and not financial advice.
+The same thresholds as before are **general rules of thumb**. The embed shows them as words on a white pill with a charcoal border. It does not use green, amber, or red. They vary by market, strategy and lender. They are not a loan decision, not a valuation, and not financial advice.
 
 The **$100 monthly cash-flow cushion**, the **0.75% amber floor on the 1% rule**, and the **65% expense-ratio amber cap** are **teaching aids, not published industry standards**.
 
@@ -62,7 +64,7 @@ DSCR bands follow common published lender guides. Programs often start around **
 
 ## Privacy and branding
 
-The page makes no network calls and uses no analytics, cookies or form posts. Fonts are system stacks (Georgia for headings, Helvetica / Arial for body) so the file can be embedded without third-party font requests. Optional saving uses `localStorage` on this device only, under the key `harbor-rental-snapshot-v2`. **Clear my data** removes that key and the prior `harbor-rental-snapshot-v1` key, then restores the starting figures. An older saved copy is not read on load.
+The page makes no network calls and uses no analytics, cookies, or form posts. Fonts are self-hosted (Roboto and Gelasio in `/fonts/`). Unica and Kibitz are not in this repository, so they are not requested. Optional saving uses `localStorage` on this device only, under the key `harbor-rental-snapshot-v2`. The page does not read that key on load, so every visit opens empty. **Clear my data** removes that key and the prior `harbor-rental-snapshot-v1` key, then restores the empty form.
 
 Branding is **Todd Renard, REALTOR®** and Harbor Realty and Management Group, with his cell and toddrenard.com in the footer. Visual language follows the cream-and-sienna realtor-side palette: page `#F7F1E8`, sienna `#A0522D` / `#8B3E1A`, ink `#2B2420`.
 
@@ -76,4 +78,4 @@ Rates, down payments and fees you enter are used only to estimate results; they 
 
 ## Limits
 
-The Example APR is an estimate from the figures on the page, not a Truth-in-Lending disclosure and not a quote. The calculator does not model capital-gains tax, depreciation recapture, prepayment-penalty dollars, or the FHA self-sufficiency test as a formula. The 1% rule on this page is rent ÷ price, which is the common public definition. Cash invested still includes any upfront rehab / CapEx you enter. A balloon balance is an estimate of principal still owed at that year; it does not change the monthly payment, and refinance terms are not guaranteed.
+The calculator does not show an example APR. It does not model capital-gains tax, depreciation recapture, prepayment-penalty dollars, or the FHA self-sufficiency test as a formula. The 1% rule on this page is rent ÷ price, which is the common public definition. Cash invested still includes any upfront rehab / CapEx you enter. A balloon balance is an estimate of principal still owed at that year; it does not change the monthly payment, and refinance terms are not guaranteed.
